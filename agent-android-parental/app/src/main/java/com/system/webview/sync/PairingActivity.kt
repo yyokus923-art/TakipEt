@@ -196,8 +196,8 @@ class PairingActivity : AppCompatActivity() {
         return try {
             val url = "${SupabaseConfig.URL}/rest/v1/children"
             val bodyJson = "{\"id\":\"$autoUuid\",\"parent_id\":\"$autoUuid\",\"name\":\"$autoName\",\"setup_pin\":\"AUTO\"}"
-            val mediaType = okhttp3.MediaType.parse("application/json; charset=utf-8")
-            val body = okhttp3.RequestBody.create(mediaType, bodyJson)
+            val mediaType = okhttp3.MediaType.Companion.run { "application/json; charset=utf-8".toMediaType() }
+            val body = okhttp3.RequestBody.Companion.run { bodyJson.toRequestBody(mediaType) }
             val request = Request.Builder()
                 .url(url)
                 .post(body)
