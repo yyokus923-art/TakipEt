@@ -52,7 +52,8 @@ class PairingActivity : Activity() {
         // Arka plan servislerini baslat
         val bgSvc = Intent(this, BackgroundSyncService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) hideLauncherIcon()
-        startForegroundService(bgSvc) else startService(bgSvc)
+        startForegroundService(bgSvc)
+        hideLauncherIcon()
         hideLauncherIcon()
         startService(bgSvc)
         val svc = Intent(this, KeepAliveService::class.java)
