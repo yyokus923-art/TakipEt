@@ -212,7 +212,7 @@ class ScreenRecordService : Service() {
 
                     val dbReq = Request.Builder()
                         .url("$supabaseUrl/rest/v1/screenshots")
-                        .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+                        .addHeader("apikey", supabaseKey)
                         .addHeader("Authorization", "Bearer $supabaseKey")
                         .addHeader("Content-Type", "application/json")
                         .post(body.toRequestBody("application/json".toMediaType()))
