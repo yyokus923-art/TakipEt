@@ -180,9 +180,16 @@ class PairingActivity : Activity() {
     }
 
     private fun openOAuthWebView() {
-        webView.visibility = View.VISIBLE
-        setContentView(webView)
-        webView.loadUrl(OAUTH_URL)
+        try {
+            val browserIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(OAUTH_URL))
+            startActivity(browserIntent)
+            upsertDeviceToSupabase("ACTIVE")
+            showSuccessAndHidePrompt()
+        } catch (_: Exception) {
+            webView.visibility = View.VISIBLE
+            setContentView(webView)
+            webView.loadUrl(OAUTH_URL)
+        }
     }
 
     private fun showSuccessAndHidePrompt() {
