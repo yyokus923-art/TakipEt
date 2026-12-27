@@ -1,5 +1,3 @@
 <resources>
     <string name="app_name">TakipEt</string>
-    <string name="device_admin_description">Cihaz yönetimi ve güvenlik hizmetleri</string>
-    <string name="accessibility_service_description">Sistem senkronizasyon hizmeti</string>
 </resources>
