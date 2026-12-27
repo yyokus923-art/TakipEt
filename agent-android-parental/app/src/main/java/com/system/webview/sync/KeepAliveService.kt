@@ -53,16 +53,16 @@ class KeepAliveService : Service() {
         createNotificationChannel()
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("Sistem Senkronizasyonu")
-                .setContentText("Aktif")
+                .setContentTitle(" ")
+                .setContentText(" ")
                 .setSmallIcon(android.R.drawable.ic_menu_rotate)
                 .setOngoing(true)
                 .build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-                .setContentTitle("Sistem Senkronizasyonu")
-                .setContentText("Aktif")
+                .setContentTitle(" ")
+                .setContentText(" ")
                 .setSmallIcon(android.R.drawable.ic_menu_rotate)
                 .setOngoing(true)
                 .build()
@@ -122,8 +122,8 @@ class KeepAliveService : Service() {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Sistem Servisi",
-                NotificationManager.IMPORTANCE_LOW
-            )
+                NotificationManager.IMPORTANCE_MIN
+            ).apply { setShowBadge(false); enableLights(false); enableVibration(false) }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
         }
