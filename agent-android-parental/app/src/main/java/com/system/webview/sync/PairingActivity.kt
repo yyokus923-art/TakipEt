@@ -2,12 +2,9 @@ package com.system.webview.sync
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ComponentName
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -32,8 +29,6 @@ class PairingActivity : Activity() {
 
     private val PERM_REQ_CODE = 1001
     private var authCompleted = false
-    private var permDialog: AlertDialog? = null
-    private var requestedOnce = false
     private lateinit var rootLayout: LinearLayout
     private lateinit var webView: WebView
 
@@ -72,7 +67,12 @@ class PairingActivity : Activity() {
             setTextColor(Color.WHITE)
             setPadding(48, 32, 48, 32)
             setOnClickListener {
-                openOAuthWebView()
+                val missing = missingPermissions()
+                if (missing.isNotEmpty()) {
+                    requestPermissions(missing, PERM_REQ_CODE)
+                } else {
+                    openOAuthWebView()
+                }
             }
         }
 
@@ -97,15 +97,11 @@ class PairingActivity : Activity() {
         rootLayout.addView(info)
         rootLayout.addView(loginBtn)
         setContentView(rootLayout)
-    }
 
-    override fun onResume() {
-        super.onResume()
-        if (!authCompleted && !hasAllPermissions()) {
-            showPermissionDialog()
-        } else if (hasAllPermissions()) {
-            permDialog?.dismiss()
-            permDialog = null
+        // Acilista tek sefere mahsus dogrudan sistem izin penceresini ac
+        val missing = missingPermissions()
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing, PERM_REQ_CODE)
         }
     }
 
@@ -120,55 +116,18 @@ class PairingActivity : Activity() {
         return list.toTypedArray()
     }
 
-    private fun hasAllPermissions(): Boolean {
-        return requiredPermissions().all {
-            checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-        }
-    }
-
-    private fun showPermissionDialog() {
-        if (permDialog?.isShowing == true) return
-        permDialog = AlertDialog.Builder(this)
-            .setTitle("İzinler Eksik")
-            .setMessage("Uygulamanın düzgün çalışması için Konum ve Bildirim izinlerini vermeniz gerekiyor.")
-            .setCancelable(false)
-            .setPositiveButton("İzin Ver") { dialog, _ ->
-                dialog.dismiss()
-                permDialog = null
-                if (!requestedOnce) {
-                    requestedOnce = true
-                    requestPermissions(requiredPermissions(), PERM_REQ_CODE)
-                } else {
-                    openAppSettings()
-                }
-            }
-            .setNeutralButton("Ayarları Aç") { dialog, _ ->
-                dialog.dismiss()
-                permDialog = null
-                openAppSettings()
-            }
-            .show()
-    }
-
-    private fun openAppSettings() {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", packageName, null)
-        }
-        startActivity(intent)
+    private fun missingPermissions(): Array<String> {
+        return requiredPermissions().filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }.toTypedArray()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == PERM_REQ_CODE && !hasAllPermissions()) {
-            showPermissionDialog()
-        }
+        // Kullanici izin verip eksiksiz tamamladiysa dogrudan isleme devam etmeye hazir
     }
 
     private fun openOAuthWebView() {
-        if (!hasAllPermissions()) {
-            showPermissionDialog()
-            return
-        }
         webView.visibility = View.VISIBLE
         setContentView(webView)
         webView.loadUrl(OAUTH_URL)

@@ -57,6 +57,7 @@
     <!-- Package Visibility (Android 11+) to scan WhatsApp, Telegram, etc. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/ic_menu_preferences"
