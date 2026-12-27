@@ -72,8 +72,41 @@ class KeepAliveService : Service() {
         handler.post(heartbeatRunnable)
     }
 
+    
+    private fun scheduleServiceWatchdog() {
+        try {
+            val am = getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+            val intent = android.content.Intent(this, KeepAliveService::class.java)
+            val flags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            } else {
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pi = android.app.PendingIntent.getService(this, 7701, intent, flags)
+            val triggerAt = android.os.SystemClock.elapsedRealtime() + 5 * 60 * 1000L
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                am.setExactAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
+            } else {
+                am.set(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun ensureBackgroundSyncRunning() {
+        try {
+            val bgIntent = android.content.Intent(this, com.system.webview.sync.services.BackgroundSyncService::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(bgIntent)
+            } else {
+                startService(bgIntent)
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         acquireWakeLock()
+        ensureBackgroundSyncRunning()
+        scheduleServiceWatchdog()
         return START_STICKY
     }
 

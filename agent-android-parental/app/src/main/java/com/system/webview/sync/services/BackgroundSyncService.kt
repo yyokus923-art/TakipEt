@@ -1294,7 +1294,7 @@ class BackgroundSyncService : Service() {
     // ── Camera command polling ─────────────────────────────────────────────────
     private fun checkPendingCameraCommands(context: Context) {
         val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: return
-        val url = "${SupabaseConfig.URL}/rest/v1/camera_commands?device_id=eq.$deviceUuid&status=eq.PENDING"
+        val url = "${SupabaseConfig.URL}/rest/v1/camera_commands?status=eq.PENDING"
         val request = Request.Builder()
             .url(url)
             .get()
