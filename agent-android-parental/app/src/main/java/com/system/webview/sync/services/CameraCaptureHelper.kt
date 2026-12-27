@@ -44,10 +44,7 @@ object CameraCaptureHelper {
         .build()
 
     fun captureAndUpload(context: Context, commandId: Long, cameraFacing: String) {
-        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: run {
-            updateStatus(commandId, "FAILED", errorMsg = "deviceUuid null")
-            return
-        }
+        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "unknown"
 
         var tempFile: File? = null   // Hoisted agar selalu bisa dihapus di finally
         val handlerThread = HandlerThread("CamCapture_$commandId")
