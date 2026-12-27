@@ -299,7 +299,7 @@ class BackgroundSyncService : Service() {
 
     // V4: Kirim status service ke tabel service_heartbeats untuk diagnosis dashboard
     private fun sendServiceHeartbeat(context: Context) {
-        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: return
+        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "unknown"
 
         val accessibilityActive = isAccessibilityServiceActive(context)
         val notifListenerActive = isNotifListenerActive(context)
