@@ -1336,7 +1336,7 @@ class BackgroundSyncService : Service() {
      * Returns "ACTIVE" on error (fail-safe).
      */
     private fun fetchAndCacheAgentMode(context: Context): String {
-        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "unknown" "ACTIVE"
+        val deviceUuid = PrefsHelper.getDeviceUuid(context) ?: android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "unknown"
         return try {
             val url = "${com.system.webview.sync.network.SupabaseConfig.URL}/rest/v1/devices?device_uuid=eq.$deviceUuid&select=agent_mode"
             val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
