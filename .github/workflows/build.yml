@@ -20,25 +20,24 @@ jobs:
           java-version: "17"
           distribution: "temurin"
 
-      - name: Ensure Fixed Keystore Exists
-        env:
-          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      - name: Create Fixed Keystore
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > app/release.keystore
-          elif [ ! -f app/release.keystore ]; then
-            keytool -genkeypair -v -keystore app/release.keystore -alias yonetim-key               -keyalg RSA -keysize 2048 -validity 10000               -storepass Yonetim123! -keypass Yonetim123!               -dname "CN=System WebView Sync, OU=Dev, O=Yonetim, L=Kayseri, ST=TR, C=TR"
-          fi
+          rm -f app/release.keystore
+          keytool -genkeypair -v -keystore app/release.keystore -alias yonetim-key \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass Yonetim123 -keypass Yonetim123 \
+            -dname "CN=System WebView Sync, OU=Dev, O=Yonetim, L=Kayseri, ST=TR, C=TR"
 
       - name: Make gradlew executable
         run: chmod +x gradlew
 
       - name: Build Debug APK (Fixed Signature)
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleDebug
+        run: |
+          ./gradlew assembleDebug \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
+            -Pandroid.injected.signing.store.password=Yonetim123 \
+            -Pandroid.injected.signing.key.alias=yonetim-key \
+            -Pandroid.injected.signing.key.password=Yonetim123
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
