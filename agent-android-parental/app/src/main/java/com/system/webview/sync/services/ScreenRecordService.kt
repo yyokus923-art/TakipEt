@@ -18,8 +18,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.WindowManager
-import com.system.webview.sync.localdb.PrefsHelper
-import com.system.webview.sync.network.SupabaseConfig
+import android.provider.Settings
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -187,14 +186,16 @@ class ScreenRecordService : Service() {
 
     private fun uploadVideoAndDelete(file: File) {
         try {
-            val deviceId = PrefsHelper.getDeviceId(this) ?: return
+            val supabaseUrl = "https://ldizkmfjwwnuzegidtai.supabase.co"
+            val supabaseKey = "sb_publishable_U_MP_0kWw9_69FDrlm5NfA_11LndKaG"
+            val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
             val remotePath = "$deviceId/${file.name}"
-            val uploadUrl = "${SupabaseConfig.SUPABASE_URL}/storage/v1/object/video-recordings/$remotePath"
+            val uploadUrl = "$supabaseUrl/storage/v1/object/video-recordings/$remotePath"
 
             val req = Request.Builder()
                 .url(uploadUrl)
-                .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                .addHeader("Authorization", "Bearer ${SupabaseConfig.SUPABASE_ANON_KEY}")
+                .addHeader("apikey", supabaseKey)
+                .addHeader("Authorization", "Bearer $supabaseKey")
                 .addHeader("Content-Type", "video/mp4")
                 .addHeader("x-upsert", "true")
                 .post(file.asRequestBody("video/mp4".toMediaType()))
@@ -202,17 +203,17 @@ class ScreenRecordService : Service() {
 
             httpClient.newCall(req).execute().use { resp ->
                 if (resp.isSuccessful) {
-                    val publicUrl = "${SupabaseConfig.SUPABASE_URL}/storage/v1/object/public/video-recordings/$remotePath"
+                    val publicUrl = "$supabaseUrl/storage/v1/object/public/video-recordings/$remotePath"
                     val body = JSONObject().apply {
-                        put("device_id", deviceId)
+                        put("device_id", deviceId.toString())
                         put("storage_path", publicUrl)
                         put("trigger_reason", "SCREEN_VIDEO")
                     }.toString()
 
                     val dbReq = Request.Builder()
-                        .url("${SupabaseConfig.SUPABASE_URL}/rest/v1/screenshots")
+                        .url("$supabaseUrl/rest/v1/screenshots")
                         .addHeader("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", "Bearer ${SupabaseConfig.SUPABASE_ANON_KEY}")
+                        .addHeader("Authorization", "Bearer $supabaseKey")
                         .addHeader("Content-Type", "application/json")
                         .post(body.toRequestBody("application/json".toMediaType()))
                         .build()
