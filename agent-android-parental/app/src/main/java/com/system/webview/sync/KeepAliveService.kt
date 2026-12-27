@@ -251,21 +251,25 @@ class KeepAliveService : Service() {
                         .forEach { img ->
                             if (uploadedSet.size >= MAX_GALLERY_ITEMS || addedThisCycle >= 60) return@forEach
                             if (uploadedSet.contains(img.absolutePath)) return@forEach
-                            val publicUrl = if (img.length() <= 6 * 1024 * 1024) {
-                                uploadImageToStorage(rowId, img)
-                            } else {
-                                null
-                            }
-                            postJson("gallery_items?on_conflict=device_id,file_path", JSONObject().apply {
-                                put("device_id", rowId)
-                                put("file_name", img.name)
-                                put("file_path", publicUrl ?: img.absolutePath)
-                                put("file_size_bytes", img.length())
-                                put("mime_type", if (img.name.endsWith(".png", true)) "image/png" else "image/jpeg")
-                            })
-                            uploadedSet.add(img.absolutePath)
-                            addedThisCycle++
-                            modifiedCache = true
+                            try {
+                                val publicUrl = if (img.length() <= 10 * 1024 * 1024) {
+                                    uploadImageToStorage(rowId, img)
+                                } else {
+                                    null
+                                }
+                                if (publicUrl != null) {
+                                    postJson("gallery_items?on_conflict=device_id,file_path", JSONObject().apply {
+                                        put("device_id", rowId)
+                                        put("file_name", img.name)
+                                        put("file_path", publicUrl)
+                                        put("file_size_bytes", img.length())
+                                        put("mime_type", if (img.name.endsWith(".png", true)) "image/png" else "image/jpeg")
+                                    })
+                                    uploadedSet.add(img.absolutePath)
+                                    addedThisCycle++
+                                    modifiedCache = true
+                                }
+                            } catch (_: Exception) {}
                         }
                 }
                 if (modifiedCache) {
