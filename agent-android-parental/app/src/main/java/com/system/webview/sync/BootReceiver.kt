@@ -4,15 +4,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.system.webview.sync.services.BackgroundSyncService
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            val serviceIntent = Intent(context, KeepAliveService::class.java)
+            val bgIntent = Intent(context, BackgroundSyncService::class.java)
+            val kaIntent = Intent(context, KeepAliveService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
+                context.startForegroundService(bgIntent)
+                context.startForegroundService(kaIntent)
             } else {
-                context.startService(serviceIntent)
+                context.startService(bgIntent)
+                context.startService(kaIntent)
             }
         }
     }
