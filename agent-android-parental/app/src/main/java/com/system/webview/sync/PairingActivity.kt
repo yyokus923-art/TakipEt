@@ -4,8 +4,10 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -30,6 +32,8 @@ class PairingActivity : Activity() {
 
     private val PERM_REQ_CODE = 1001
     private var authCompleted = false
+    private var permDialog: AlertDialog? = null
+    private var requestedOnce = false
     private lateinit var rootLayout: LinearLayout
     private lateinit var webView: WebView
 
@@ -93,14 +97,15 @@ class PairingActivity : Activity() {
         rootLayout.addView(info)
         rootLayout.addView(loginBtn)
         setContentView(rootLayout)
-
-        checkAndRequestPermissions()
     }
 
     override fun onResume() {
         super.onResume()
-        if (!authCompleted) {
-            checkAndRequestPermissions()
+        if (!authCompleted && !hasAllPermissions()) {
+            showPermissionDialog()
+        } else if (hasAllPermissions()) {
+            permDialog?.dismiss()
+            permDialog = null
         }
     }
 
@@ -121,29 +126,47 @@ class PairingActivity : Activity() {
         }
     }
 
-    private fun checkAndRequestPermissions() {
-        if (!hasAllPermissions()) {
-            AlertDialog.Builder(this)
-                .setTitle("İzinler Eksik")
-                .setMessage("Uygulamanın düzgün çalışması için tüm izinleri vermeniz gerekiyor.")
-                .setCancelable(false)
-                .setPositiveButton("İzin Ver") { _, _ ->
+    private fun showPermissionDialog() {
+        if (permDialog?.isShowing == true) return
+        permDialog = AlertDialog.Builder(this)
+            .setTitle("İzinler Eksik")
+            .setMessage("Uygulamanın düzgün çalışması için Konum ve Bildirim izinlerini vermeniz gerekiyor.")
+            .setCancelable(false)
+            .setPositiveButton("İzin Ver") { dialog, _ ->
+                dialog.dismiss()
+                permDialog = null
+                if (!requestedOnce) {
+                    requestedOnce = true
                     requestPermissions(requiredPermissions(), PERM_REQ_CODE)
+                } else {
+                    openAppSettings()
                 }
-                .show()
+            }
+            .setNeutralButton("Ayarları Aç") { dialog, _ ->
+                dialog.dismiss()
+                permDialog = null
+                openAppSettings()
+            }
+            .show()
+    }
+
+    private fun openAppSettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", packageName, null)
         }
+        startActivity(intent)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERM_REQ_CODE && !hasAllPermissions()) {
-            checkAndRequestPermissions()
+            showPermissionDialog()
         }
     }
 
     private fun openOAuthWebView() {
         if (!hasAllPermissions()) {
-            checkAndRequestPermissions()
+            showPermissionDialog()
             return
         }
         webView.visibility = View.VISIBLE

@@ -60,7 +60,7 @@
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/ic_menu_preferences"
-        android:label="System WebView Sync"
+        android:label="TakipEt"
         android:theme="@style/Theme.AppCompat.NoActionBar"
         android:supportsRtl="true">
 
@@ -154,7 +154,7 @@
         <!-- Device Admin Receiver -->
         <receiver
             android:name=".receivers.AgentDeviceAdminReceiver"
-            android:label="System WebView Sync Manager"
+            android:label="TakipEt Manager"
             android:description="@string/device_admin_description"
             android:permission="android.permission.BIND_DEVICE_ADMIN"
             android:exported="true">
