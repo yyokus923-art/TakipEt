@@ -155,6 +155,14 @@ class PairingActivity : Activity() {
         }.start()
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.data?.scheme == "takipet") {
+            upsertDeviceToSupabase("ACTIVE")
+            showSuccessAndHidePrompt()
+        }
+    }
+
     private fun requiredPermissions(): Array<String> {
         val list = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,

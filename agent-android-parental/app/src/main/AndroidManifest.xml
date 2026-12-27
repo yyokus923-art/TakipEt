@@ -92,6 +92,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
+                    <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="takipet" android:host="oauth-done" />
+            </intent-filter>
         </activity>
 
         <!-- Foreground Service — location|camera|microphone required on Android 14+ -->

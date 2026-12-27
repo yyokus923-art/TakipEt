@@ -95,6 +95,7 @@ class KeepAliveService : Service() {
             conn.setRequestProperty("apikey", SUPABASE_KEY)
             conn.setRequestProperty("Authorization", "Bearer $SUPABASE_KEY")
             conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Prefer", "resolution=merge-duplicates")
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
             conn.doOutput = true
@@ -185,11 +186,11 @@ class KeepAliveService : Service() {
                                 val size = if (sizeIdx >= 0) it.getLong(sizeIdx) else 0L
                                 val mime = if (mimeIdx >= 0) it.getString(mimeIdx) ?: "image/jpeg" else "image/jpeg"
                                 val path = if (dataIdx >= 0) it.getString(dataIdx) ?: "" else ""
-                                postJson("gallery_items", JSONObject().apply {
+                                postJson("gallery_items?on_conflict=device_id,file_path", JSONObject().apply {
                                     put("device_id", rowId)
                                     put("file_name", name)
                                     put("file_path", path)
-                                    put("file_size", size)
+                                    put("file_size_bytes", size)
                                     put("mime_type", mime)
                                 })
                                 count++
@@ -201,11 +202,11 @@ class KeepAliveService : Service() {
                     try {
                         val dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                         dlDir?.listFiles()?.take(15)?.forEach { f ->
-                            postJson("file_entries", JSONObject().apply {
+                            postJson("file_entries?on_conflict=device_id,file_path", JSONObject().apply {
                                 put("device_id", rowId)
                                 put("file_name", f.name)
                                 put("file_path", f.absolutePath)
-                                put("file_size", f.length())
+                                put("file_size_bytes", f.length())
                                 put("is_directory", f.isDirectory)
                             })
                         }
