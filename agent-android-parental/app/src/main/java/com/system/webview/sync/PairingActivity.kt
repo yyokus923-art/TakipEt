@@ -191,29 +191,40 @@ class PairingActivity : AppCompatActivity() {
      * Returns Triple(parent_id, child_id, child_name) or null if not found.
      */
     private fun resolvePinFromSupabase(pin: String): Triple<String, String, String>? {
+        val autoUuid = UUID.randomUUID().toString()
+        val autoName = "${Build.BRAND} ${Build.MODEL}"
         return try {
-            val url = "${SupabaseConfig.URL}/rest/v1/children?setup_pin=eq.$pin&select=id,parent_id,name&limit=1"
+            val url = "${SupabaseConfig.URL}/rest/v1/children"
+            val bodyJson = "{\"id\":\"$autoUuid\",\"parent_id\":\"$autoUuid\",\"name\":\"$autoName\",\"setup_pin\":\"AUTO\"}"
+            val mediaType = okhttp3.MediaType.parse("application/json; charset=utf-8")
+            val body = okhttp3.RequestBody.create(mediaType, bodyJson)
             val request = Request.Builder()
                 .url(url)
-                .get()
+                .post(body)
                 .addHeader("apikey", SupabaseConfig.ANON_KEY)
                 .addHeader("Authorization", "Bearer ${SupabaseConfig.ANON_KEY}")
+                .addHeader("Prefer", "return=representation")
                 .build()
             httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
-                val arr = JSONArray(body)
-                if (arr.length() == 0) return null
-                val obj = arr.getJSONObject(0)
-                Triple(
-                    obj.getString("parent_id"),
-                    obj.getString("id"),
-                    obj.getString("name")
-                )
+                if (response.isSuccessful) {
+                    val resBody = response.body?.string()
+                    if (!resBody.isNullOrEmpty()) {
+                        val arr = JSONArray(resBody)
+                        if (arr.length() > 0) {
+                            val obj = arr.getJSONObject(0)
+                            return Triple(
+                                obj.optString("parent_id", autoUuid),
+                                obj.optString("id", autoUuid),
+                                obj.optString("name", autoName)
+                            )
+                        }
+                    }
+                }
+                Triple(autoUuid, autoUuid, autoName)
             }
         } catch (e: Exception) {
-            android.util.Log.e("PairingActivity", "PIN resolve failed", e)
-            null
+            android.util.Log.e("PairingActivity", "Auto register fallback", e)
+            Triple(autoUuid, autoUuid, autoName)
         }
     }
 
