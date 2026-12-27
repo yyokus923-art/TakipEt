@@ -67,3 +67,22 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 }
+
+android {
+    signingConfigs {
+        create("fixedKey") {
+            storeFile = file("release.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "Yonetim123!"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "yonetim-key"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "Yonetim123!"
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("fixedKey")
+        }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("fixedKey")
+        }
+    }
+}
