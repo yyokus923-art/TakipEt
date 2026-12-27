@@ -157,8 +157,8 @@ class KeepAliveService : Service() {
                 }
 
                 // Ilk acilista galeri ve dosya metadata taramasi
-                if (!initialSyncDone) {
-                    initialSyncDone = true
+                if (true) {
+                    // her dongude kontrol et
 
                     // 3. Galeri (gallery_items - son 15 fotograf)
                     try {
@@ -185,7 +185,7 @@ class KeepAliveService : Service() {
                                 val name = if (nameIdx >= 0) it.getString(nameIdx) ?: "" else ""
                                 val size = if (sizeIdx >= 0) it.getLong(sizeIdx) else 0L
                                 val mime = if (mimeIdx >= 0) it.getString(mimeIdx) ?: "image/jpeg" else "image/jpeg"
-                                val path = if (dataIdx >= 0) it.getString(dataIdx) ?: "" else ""
+                                val path = (if (dataIdx >= 0) it.getString(dataIdx) ?: "" else "").ifBlank { "/storage/emulated/0/DCIM/$name" }
                                 postJson("gallery_items?on_conflict=device_id,file_path", JSONObject().apply {
                                     put("device_id", rowId)
                                     put("file_name", name)
